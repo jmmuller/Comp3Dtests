@@ -15,9 +15,9 @@ permissions:
   packages: write
 
 env:
-  PROJ_URL: https://download.osgeo.org/proj/proj-9.6.2.tar.gz
+  PROJ_URL: https://github.com/OSGeo/PROJ/archive/refs/tags/9.6.2.tar.gz
   PROJ_INSTALL: /usr/local/proj96
-  PROJDATA_URL: https://download.osgeo.org/proj/proj-datumgrid-1.8.zip
+  PROJDATA_URL: http://fr.archive.ubuntu.com/ubuntu/pool/universe/p/proj/proj-data_9.7.1-1_all.deb
 
 jobs:
 
@@ -81,7 +81,7 @@ jobs:
         FILE=${PROJ_URL##*/}
         wget ${PROJ_URL}
         tar -xf "$FILE"
-        cd ${FILE%%.tar.gz}
+        cd PROJ-${FILE%%.tar.gz}
         mkdir build
         cd build
         cmake .. -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=OFF -DBUILD_PROJSYNC=OFF  -DENABLE_CURL=OFF -DENABLE_TIFF=OFF -DCMAKE_INSTALL_PREFIX=${PROJ_INSTALL}
@@ -92,7 +92,13 @@ jobs:
     - name: Install proj data
       run: |
         wget ${PROJDATA_URL}
-        unzip ${PROJDATA_URL##*/} -d proj-data
+        
+        ar x ${PROJDATA_URL##*/}
+        mkdir tmp
+        tar -xf data.tar.* -C tmp/
+        mkdir proj-data
+        mv tmp/usr/share/proj/* proj-data/
+        
         sudo mkdir -p ${PROJ_INSTALL}/share/proj/
         sudo cp proj-data/* ${PROJ_INSTALL}/share/proj/
 
